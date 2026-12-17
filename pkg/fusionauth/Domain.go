@@ -7124,9 +7124,10 @@ func (b *TenantResponse) SetStatus(status int) {
  */
 type TenantSCIMServerConfiguration struct {
 	Enableable
-	ClientEntityTypeId string                 `json:"clientEntityTypeId,omitempty"`
-	Schemas            map[string]interface{} `json:"schemas,omitempty"`
-	ServerEntityTypeId string                 `json:"serverEntityTypeId,omitempty"`
+	ClientEntityTypeId string                          `json:"clientEntityTypeId,omitempty"`
+	GroupsRateLimit    RateLimitedRequestConfiguration `json:"groupsRateLimit,omitempty"`
+	Schemas            map[string]interface{}          `json:"schemas,omitempty"`
+	ServerEntityTypeId string                          `json:"serverEntityTypeId,omitempty"`
 }
 
 /**
