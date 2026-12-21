@@ -12,7 +12,6 @@ on:
         type: choice
         options:
           - test     # build & test only
-          - release  # build & release to svn
         default: test
 
 permissions:
@@ -34,24 +33,10 @@ jobs:
         with:
           version: 2026.11.7
 
-      - name: install savant
-        run: |
-          curl -O https://repository.savantbuild.org/org/savantbuild/savant-core/2.0.0/savant-2.0.0.tar.gz
-          tar xzvf savant-2.0.0.tar.gz
-          savant-2.0.0/bin/sb --version
-          SAVANT_PATH=$(realpath -s "./savant-2.0.0/bin")
-          echo "${SAVANT_PATH}" >> $GITHUB_PATH
-          mkdir -p ~/.savant/plugins
-          cat << EOF > ~/.savant/plugins/org.savantbuild.plugin.java.properties
-          21=${JAVA_HOME}
-          EOF
-
       - name: Compile
-        if: success() && inputs.command != 'release'
-        run: sb compile
+        run: mise run build
 
       - name: Copy our kickstart file over so it gets picked up
-        if: success() && inputs.command != 'release'
         run: |
           mkdir faDockerComposeFilePath
           cp -r .github/kickstart faDockerComposeFilePath
@@ -59,16 +44,10 @@ jobs:
           cp .github/kickstart/kickstart.json .github/kickstart/k2.json
 
       - name: Start FusionAuth
-        if: success() && inputs.command != 'release'
         uses: fusionauth/fusionauth-github-action@v1
         with:
           FUSIONAUTH_APP_KICKSTART_FILENAME: k2.json
           FUSIONAUTH_APP_KICKSTART_DIRECTORY_PATH: .github/kickstart
 
       - name: Run tests
-        if: success() && inputs.command != 'release'
-        run: sleep 30 && sb test
-
-      - name: release to svn
-        if: success() && inputs.command == 'release'
-        run: sb release
+        run: sleep 30 && mise run test
